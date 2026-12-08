@@ -20,7 +20,31 @@ export function createDatabase(uri: string): Database {
   if (!/^mongodb(?:\+srv)?:\/\/[^/]+\/[^?\/]+(?:\?.*)?$/.test(uri)) throw new Error('DATABASE_URL must include a MongoDB database name');
   const client = new MongoClient(uri, { serverSelectionTimeoutMS: 10000, connectTimeoutMS: 10000, timeoutMS: 15000, maxPoolSize: 20 });
   const raw = client.db();
-  const collections = Object.fromEntries(Object.entries(collectionNames).map(([key, name]) => [key, raw.collection(name)])) as Collections;
+  const collection = <K extends keyof Documents>(key: K): Collection<Documents[K]> =>
+    raw.collection<Documents[K]>(collectionNames[key]);
+  const collections: Collections = {
+    paymentSupport: collection('paymentSupport'),
+    users: collection('users'),
+    curriculumModules: collection('curriculumModules'),
+    lessons: collection('lessons'),
+    vocabulary: collection('vocabulary'),
+    activitySessions: collection('activitySessions'),
+    lessonProgress: collection('lessonProgress'),
+    exerciseAttempts: collection('exerciseAttempts'),
+    vocabularyProgress: collection('vocabularyProgress'),
+    rewards: collection('rewards'),
+    aiConversations: collection('aiConversations'),
+    aiUsage: collection('aiUsage'),
+    aiRequests: collection('aiRequests'),
+    analyticsEvents: collection('analyticsEvents'),
+    dailyActivity: collection('dailyActivity'),
+    reminderDeliveries: collection('reminderDeliveries'),
+    subscriptions: collection('subscriptions'),
+    payments: collection('payments'),
+    processedUpdates: collection('processedUpdates'),
+    runtimeLeases: collection('runtimeLeases'),
+    schemaMigrations: collection('schemaMigrations'),
+  };
   return {
     ...collections, raw, options: {},
     async connect() { await client.connect(); },
